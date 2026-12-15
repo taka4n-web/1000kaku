@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>数を数字で書こう</title>
+<meta name="claude:search" content="漢数字（四千五百二十八）や「1000を5こ、100を6こ…あわせた数」「100を32こあつめた数」を、数字で書く算数の練習アプリ。小学生向けで漢字は2年生まで。問題は何問でも続き、答えのあとに解説が出て、解いた数が表示される。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#eef7fd; --panel:#dff1fb; --panel-line:#1c9ad6; --ink:#23303a;
+  --pink:#e6339a; --blue:#1c9ad6; --ok:#1f9d55; --ng:#d6452b; --btn:#1c9ad6; --btn-ink:#ffffff; --key:#ffffff; --muted:#5d7383;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14202a; --panel:#1f3342; --panel-line:#4cb4e8; --ink:#e8f1f7;
+    --pink:#ff6cc0; --blue:#59c3f3; --ok:#4cd08a; --ng:#ff7a5c; --btn:#4cb4e8; --btn-ink:#0b1822; --key:#1b2d3a; --muted:#9db6c6;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14202a; --panel:#1f3342; --panel-line:#4cb4e8; --ink:#e8f1f7;
+  --pink:#ff6cc0; --blue:#59c3f3; --ok:#4cd08a; --ng:#ff7a5c; --btn:#4cb4e8; --btn-ink:#0b1822; --key:#1b2d3a; --muted:#9db6c6;
+}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;font-weight:500}
+main{max-width:720px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:1.35rem;margin:4px 0 12px;font-weight:900}
+.opts{display:flex;flex-wrap:wrap;gap:8px 18px;margin-bottom:12px}
+.grp{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.grp b{font-size:.9rem;color:var(--muted)}
+.seg button{font:inherit;font-weight:700;border:2px solid var(--panel-line);background:transparent;color:var(--ink);padding:6px 12px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--panel-line);color:var(--btn-ink)}
+.prog{font-weight:900;font-size:1.05rem;margin:6px 0}
+.q{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border-radius:10px;padding:14px 12px}
+.qn{flex:none;width:38px;height:38px;border:3px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:1.2rem}
+.qt{font-size:1.45rem;font-weight:900;line-height:2;padding-top:0}
+.qt .n{font-size:1.9rem;font-family:Arial,sans-serif;letter-spacing:.03em}
+.qt .kn{font-size:1.9rem;letter-spacing:.08em}
+.qt ruby rt{font-size:.5em;font-weight:700;letter-spacing:0}
+.lead{font-size:.95rem;color:var(--muted);font-weight:700;margin:0 0 2px}
+.ans{display:flex;justify-content:center;align-items:center;margin:14px 0 8px;gap:6px}
+.paren{font-size:5rem;line-height:1;color:var(--blue);font-weight:500;font-family:"Zen Maru Gothic",sans-serif;transform:scaleX(.7)}
+.num{min-width:190px;text-align:center;font-size:3.1rem;font-weight:900;color:var(--pink);letter-spacing:.06em;font-family:Arial,sans-serif;min-height:1.2em}
+.num.empty::after{content:"？";opacity:.35}
+.msg{min-height:2.2em;text-align:center;font-weight:900;font-size:1.2rem}
+.msg.ok{color:var(--ok)} .msg.ng{color:var(--ng)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:340px;margin:8px auto}
+.pad button{font:inherit;font-weight:900;font-size:1.6rem;padding:12px 0;border-radius:12px;border:2px solid var(--panel-line);background:var(--key);color:var(--ink);cursor:pointer}
+.pad button:active{transform:translateY(1px)}
+.pad .wide{font-size:1.05rem}
+.go{display:block;margin:10px auto 0;font:inherit;font-weight:900;font-size:1.25rem;padding:12px 34px;border-radius:999px;border:0;background:var(--btn);color:var(--btn-ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.exp{margin:12px auto 0;max-width:440px;background:var(--panel);border:2px dashed var(--panel-line);border-radius:10px;padding:10px 16px;line-height:1.7}
+.exp ul{margin:4px 0;padding-left:1.2em}
+.exp p{margin:4px 0}
+.exp strong{color:var(--pink);font-size:1.2rem}
+.hintbtn{display:block;margin:4px auto 0;font:inherit;font-weight:700;font-size:1rem;padding:8px 20px;border-radius:999px;border:2px solid var(--panel-line);background:transparent;color:var(--ink);cursor:pointer}
+.hintbox{max-width:440px;margin:6px auto;background:var(--panel);border-left:6px solid var(--pink);border-radius:8px;padding:8px 14px;line-height:1.7;font-weight:700}
+.hintbox p{margin:2px 0}
+@media (max-width:480px){.qn{width:32px;height:32px;font-size:1rem}.num{font-size:2.5rem;min-width:140px}.paren{font-size:4rem}.qt{font-size:1.2rem}.qt .n,.qt .kn{font-size:1.5rem}}
+</style>
+</head>
+<body>
+<main>
+  <h1>つぎの 数を 数字で 書きましょう</h1>
+  <div class="opts">
+    <div class="grp seg" id="ty"><b>もんだい</b>
+      <button data-v="all" aria-pressed="true">ぜんぶ</button>
+      <button data-v="k" aria-pressed="false">漢字の数</button>
+      <button data-v="w" aria-pressed="false">あわせた数</button>
+      <button data-v="c" aria-pressed="false">あつめた数</button>
+    </div>
+    <div class="grp seg" id="lv"><b>レベル</b>
+      <button data-v="1" aria-pressed="false">3けた</button>
+      <button data-v="2" aria-pressed="true">4けた</button>
+      <button data-v="3" aria-pressed="false">0のけたあり</button>
+    </div>
+  </div>
+  <div id="app"></div>
+</main>
+<script>
+(function(){
+  var type='all', level=2, solved=0, score=0, cur=null, typed='', checked=false, tries=0, hs=0;
+  var app=document.getElementById('app');
+  var K='〇一二三四五六七八九';
+  var PN=[1000,100,10,1], PK=['千','百','十',''];
+  var YT=['','せん','にせん','さんぜん','よんせん','ごせん','ろくせん','ななせん','はっせん','きゅうせん'];
+  var YH=['','ひゃく','にひゃく','さんびゃく','よんひゃく','ごひゃく','ろっぴゃく','ななひゃく','はっぴゃく','きゅうひゃく'];
+  var YN=['','じゅう','にじゅう','さんじゅう','よんじゅう','ごじゅう','ろくじゅう','ななじゅう','はちじゅう','きゅうじゅう'];
+  var YU=['','いち','に','さん','よん','ご','ろく','なな','はち','きゅう'];
+  var YS=[YT,YH,YN,YU];
+
+  function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+
+  function digits(){ // [千,百,十,一]
+    var d=[0,rnd(1,9),rnd(1,9),rnd(1,9)], i;
+    if(level>=2) d[0]=rnd(1,9);
+    if(level===3){
+      var z=rnd(1,2), pos=[1,2,3];
+      while(z-->0){ d[pos[rnd(0,pos.length-1)]]=0; }
+    }
+    return d;
+  }
+  function numOf(d){return d[0]*1000+d[1]*100+d[2]*10+d[3];}
+
+  function kanjiStr(d){
+    var s='',y='',i;
+    for(i=0;i<4;i++){
+      if(d[i]===0) continue;
+      s+=(i<3&&d[i]===1?'':K[d[i]])+PK[i];
+      y+=YS[i][d[i]];
+    }
+    return {s:s,y:y};
+  }
+
+  function makeK(){
+    var d=digits(), k=kanjiStr(d), total=numOf(d);
+    return {kind:'k',total:total,d:d,
+      html:'<p class="lead">漢字の数を 数字で 書こう。</p><span class="kn"><ruby>'+k.s+'<rt>'+k.y+'</rt></ruby></span>'};
+  }
+  function makeW(){
+    var d=digits(), parts=[], i;
+    for(i=0;i<4;i++){ if(d[i]>0) parts.push('<span class="n">'+PN[i]+'</span>を <span class="n">'+d[i]+'</span>こ'); }
+    return {kind:'w',total:numOf(d),d:d,
+      html:'<p class="lead">あわせた数を 書こう。</p>'+parts.join('、')+' あわせた数'};
+  }
+  function makeC(){
+    var r=rnd(1,3), unit, cnt;
+    if(r===1){unit=100;cnt=rnd(11,99);}
+    else if(r===2){unit=10;cnt=rnd(11,99);}
+    else {unit=10;cnt=rnd(101,399);}
+    if(cnt%10===0 && Math.random()<.6) cnt+=rnd(1,9);
+    return {kind:'c',unit:unit,cnt:cnt,total:unit*cnt,
+      html:'<p class="lead">あつめた数を 書こう。</p><span class="n">'+unit+'</span>を <span class="n">'+cnt+'</span>こ あつめた数'};
+  }
+  function makeProblem(){
+    var t=type;
+    if(t==='all') t=['k','w','c'][rnd(0,2)];
+    return t==='k'?makeK():t==='w'?makeW():makeC();
+  }
+
+  function explain(){
+    var p=cur, rows='', sum='', i;
+    if(p.kind==='k'){
+      var parts=[];
+      for(i=0;i<4;i++){
+        if(p.d[i]>0){
+          var w=(i<3&&p.d[i]===1?'':K[p.d[i]])+PK[i];
+          rows+='<li>'+w+' → <b>'+(p.d[i]*PN[i])+'</b></li>';
+          parts.push(p.d[i]*PN[i]);
+        } else if(i>0){
+          rows+='<li>'+['千','百','十','一'][i]+'のくらいは ない → 0</li>';
+        }
+      }
+      sum=parts.join(' + ');
+      return box('かいせつ','<ul>'+rows+'</ul><p>'+sum+' = <strong>'+p.total+'</strong></p>'+
+        (p.d.some(function(x,j){return j>0&&x===0&&(p.d[0]>0||j>1);})?'<p>ない くらいは、0と書くよ。</p>':''));
+    }
+    if(p.kind==='w'){
+      var ps=[];
+      for(i=0;i<4;i++){
+        if(p.d[i]>0){
+          rows+='<li>'+PN[i]+'を '+p.d[i]+'こ → <b>'+(p.d[i]*PN[i])+'</b></li>';
+          ps.push(p.d[i]*PN[i]);
+        }
+      }
+      var zr=p.d.some(function(x,j){return x===0&&(j>0||false)&&(p.d[0]>0||j>1);});
+      return box('かいせつ','<ul>'+rows+'</ul><p>'+ps.join(' + ')+' = <strong>'+p.total+'</strong></p>'+
+        (zr?'<p>書いていない くらいは、0と書くよ。</p>':''));
+    }
+    // あつめた数
+    var s=String(p.cnt), L=s.length, pieces=[], tot=[];
+    for(i=0;i<L;i++){
+      var dg=parseInt(s[i],10), pw=Math.pow(10,L-1-i);
+      if(dg>0){
+        var c=dg*pw;
+        pieces.push(p.unit+'が '+c+'こで '+(p.unit*c));
+        tot.push(p.unit*c);
+      }
+    }
+    return box('かいせつ','<p>'+pieces.map(function(x){return x+'です。';}).join('<br>')+'</p><p>'+tot.join(' + ')+' = <strong>'+p.total+'</strong></p>');
+  }
+  function hints(){
+    var p=cur, i, first='';
+    if(p.kind==='c'){
+      var s=String(p.cnt), pw=Math.pow(10,s.length-1), c=parseInt(s[0],10)*pw;
+      return ['こ数を くらいごとに 分けて、ひとつずつ 考えよう。',
+        'まず '+p.unit+'が '+c+'こで '+(p.unit*c)+'。のこりの こ数も おなじように 考えよう。'];
+    }
+    for(i=0;i<4;i++){ if(p.d[i]>0){ break; } }
+    if(p.kind==='k'){
+      first=(i<3&&p.d[i]===1?'':K[p.d[i]])+PK[i]+' → '+(p.d[i]*PN[i]);
+      return ['漢字の数を 千・百・十・一の くらいごとに 分けて、数字に直そう。ない くらいは 0 だよ。',
+        'まず '+first+'。のこりも おなじように 考えよう。'];
+    }
+    first=PN[i]+'を '+p.d[i]+'こ → '+(p.d[i]*PN[i]);
+    return ['1000が いくつ、100が いくつ…と くらいごとに 考えよう。書いていない くらいは 0 だよ。',
+      'まず '+first+'。のこりも おなじように 考えよう。'];
+  }
+  function box(t,inner){return '<div class="exp"><b>'+t+'</b>'+inner+'</div>';}
+
+  function render(){
+    app.innerHTML=
+      '<div class="prog">といた数 '+solved+'もん　一回でせいかい '+score+'もん</div>'+
+      '<div class="q"><div class="qn">'+(solved+1)+'</div><div class="qt">'+cur.html+'</div></div>'+
+      '<div class="ans"><span class="paren">(</span><span class="num empty" id="num"></span><span class="paren">)</span></div>'+
+      '<div class="msg" id="msg"></div>'+'<div class="hintbox" id="hintbox" hidden></div><button class="hintbtn" id="hintbtn">ヒントを見る</button>'+
+      '<div class="pad">'+[1,2,3,4,5,6,7,8,9].map(function(n){return '<button data-k="'+n+'">'+n+'</button>';}).join('')+
+      '<button class="wide" data-k="del">けす</button><button data-k="0">0</button><button class="wide" data-k="chk">こたえ<br>あわせ</button></div>'+
+      '<div id="nextwrap"></div>';
+    app.querySelectorAll('.pad button').forEach(function(b){b.addEventListener('click',function(){press(b.getAttribute('data-k'));});});
+    document.getElementById('hintbtn').addEventListener('click',showHint);
+    updateNum();
+  }
+  function showHint(){
+    var h=hints(); hs=Math.min(hs+1,2);
+    var box=document.getElementById('hintbox'); box.hidden=false;
+    box.innerHTML=h.slice(0,hs).map(function(t,i){return '<p>ヒント'+(i+1)+'：'+t+'</p>';}).join('');
+    var b=document.getElementById('hintbtn');
+    if(hs>=2) b.hidden=true; else b.textContent='もうひとつヒント';
+  }
+  function updateNum(){
+    var el=document.getElementById('num'); if(!el) return;
+    el.textContent=typed; el.classList.toggle('empty',typed==='');
+  }
+  function press(k){
+    if(checked) return;
+    if(k==='del'){typed=typed.slice(0,-1);}
+    else if(k==='chk'){return check();}
+    else if(typed.length<5){typed+=k;}
+    var m=document.getElementById('msg'); m.textContent=''; m.className='msg';
+    updateNum();
+  }
+  function check(){
+    if(typed==='') return;
+    var msg=document.getElementById('msg');
+    if(parseInt(typed,10)===cur.total){
+      checked=true;
+      if(tries===0) score++;
+      solved++;
+      msg.textContent='せいかい！'; msg.className='msg ok';
+      document.getElementById('hintbtn').hidden=true; document.getElementById('hintbox').hidden=true;
+      app.querySelector('.prog').textContent='といた数 '+solved+'もん　一回でせいかい '+score+'もん';
+      document.getElementById('nextwrap').innerHTML=explain()+'<button class="go" id="next">つぎへ</button>';
+      document.getElementById('next').addEventListener('click',newQ);
+      document.getElementById('next').focus();
+    } else {
+      tries++;
+      msg.textContent='ちがうよ。もういちど考えてみよう。'; msg.className='msg ng';
+      typed=''; updateNum();
+    }
+  }
+  function newQ(){cur=makeProblem();typed='';checked=false;tries=0;hs=0;render();}
+
+  function bind(id,fn){
+    var g=document.getElementById(id);
+    g.addEventListener('click',function(e){
+      var b=e.target.closest('button'); if(!b) return;
+      g.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});
+      fn(b.getAttribute('data-v')); newQ();
+    });
+  }
+  bind('ty',function(v){type=v;});
+  bind('lv',function(v){level=parseInt(v,10);});
+  document.addEventListener('keydown',function(e){
+    if(/^[0-9]$/.test(e.key)) press(e.key);
+    else if(e.key==='Backspace') press('del');
+    else if(e.key==='Enter'){ var n=document.getElementById('next'); if(n) n.click(); else press('chk'); }
+  });
+  newQ();
+})();
+</script>
+</body>
+</html>
